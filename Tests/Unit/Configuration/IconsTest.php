@@ -29,7 +29,7 @@ final class IconsTest extends TestCase
     {
         $svg = (string) file_get_contents(self::ROOT . '/Resources/Public/Icons/Extension.svg');
 
-        self::assertMatchesRegularExpression('~<title>[^<]+ - Lufox Digital GmbH</title>~', $svg);
+        self::assertStringContainsString('<title>Content Repurpose - Lufox Digital GmbH</title>', $svg);
         self::assertStringContainsString('<rect width="64" height="64" rx="8" fill="#2563EB"/>', $svg);
         self::assertStringContainsString('<path fill="#FFFFFF" d="' . self::HEAD_CHIN_PATH, $svg);
         self::assertStringContainsString('<path fill="#FFFFFF" d="' . self::HEAD_FACE_PATH, $svg);
