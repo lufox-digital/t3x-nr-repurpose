@@ -85,8 +85,8 @@
             "rector process --config Build/rector.php"
         ],
         "ci:test:php:cgl": [
-            "@ci:test:changelog",
-            "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then php-cs-fixer fix --dry-run --diff \"$@\"; else ./Build/Scripts/runTests.sh -s cgl -n \"$@\"; fi' --"
+            "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then php-cs-fixer fix --dry-run --diff \"$@\"; else ./Build/Scripts/runTests.sh -s cgl -n \"$@\"; fi' --",
+            "@ci:test:changelog"
         ],
         "ci:test:php:unit": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then phpunit -c Build/phpunit.xml --testsuite unit \"$@\"; else ./Build/Scripts/runTests.sh -s unit \"$@\"; fi' --",
         "ci:test:php:fractor": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then fractor process --config Build/fractor.php --dry-run \"$@\"; else ./Build/Scripts/runTests.sh -s fractor -n \"$@\"; fi' --",
