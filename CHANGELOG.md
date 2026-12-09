@@ -40,7 +40,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the Lufox theme" (`nrRepurpose_themeNrToLufox`, run with
   `vendor/bin/typo3 upgrade:run nrRepurpose_themeNrToLufox`) stores the Lufox
   theme on those jobs.
-- The `CLAUDE.md` files (symlinks to `AGENTS.md`) are no longer in the repository or the release archive. `AGENTS.md` is the only agent instruction file.
+- The `CLAUDE.md` files (symlinks to `AGENTS.md`) are no longer in the repository or the release archive. `AGENTS.md` replaces them.
 
 ### Fixed
 
