@@ -17,6 +17,55 @@ lists the main points of each release; the full entries, with the reasoning
 behind each change, are in the repository's
 `CHANGELOG.md <https://github.com/netresearch/t3x-nr-repurpose/blob/main/CHANGELOG.md>`__.
 
+.. _version-0-18-0:
+
+Version 0.18.0 (2026-12-09)
+===========================
+
+Upgrading from 0.17
+-------------------
+
+-   The *Netresearch CI* theme is removed. Run the upgrade wizard
+    ``nrRepurpose_themeNrToLufox`` (``vendor/bin/typo3 upgrade:run
+    nrRepurpose_themeNrToLufox``) to move stored jobs from the theme
+    ``nr`` to ``lufox``. Until it runs, a job with ``nr`` renders with
+    the Lufox theme.
+
+Added
+-----
+
+-   A *Lufox* theme for the generated diagram, story, slide deck and
+    handout. It is the default theme for new jobs.
+
+Changed
+-------
+
+-   The author, author e-mail and company in ``ext_emconf.php`` and
+    ``composer.json`` name Lufox Digital GmbH, and the links point to
+    the renamed GitHub organisation ``lufox-digital``.
+-   The extension icon is the Lufox head on the blue Lufox tile; the
+    module and artifact icons use the Lufox blue and read the accent
+    variable ``--lx-icon-accent`` instead of ``--nr-icon-accent``.
+-   ``Build/Scripts/verify-harness.sh`` is re-synced with
+    agent-harness-skill v1.11.2. Among other changes, the platform comes
+    from the origin remote's host when neither ``PLATFORM`` nor a CI
+    variable (``GITHUB_ACTIONS``, ``GITLAB_CI``) names it.
+
+Removed
+-------
+
+-   The *Netresearch CI* theme, its templates and the Raleway and Open
+    Sans fonts only it used.
+-   The ``CLAUDE.md`` files; ``AGENTS.md`` is the only agent
+    instruction file.
+
+Fixed
+-----
+
+-   ``composer ci:test:php:cgl`` runs the code-style check before the
+    changelog fragment check, so a fresh clone without
+    ``composer install`` no longer exits with 127 outside CI and Docker.
+
 .. _version-0-17-1:
 
 Version 0.17.1 (2026-12-01)
