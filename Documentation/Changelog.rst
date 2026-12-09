@@ -58,8 +58,7 @@ Removed
 
 -   The *Netresearch CI* theme, its templates and the Raleway and Open
     Sans fonts only it used.
--   The ``CLAUDE.md`` files; ``AGENTS.md`` is the only agent
-    instruction file.
+-   The ``CLAUDE.md`` files; ``AGENTS.md`` replaces them.
 
 Fixed
 -----
