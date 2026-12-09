@@ -47,11 +47,11 @@ Changed
     module and artifact icons use the Lufox blue and read the accent
     variable ``--lx-icon-accent`` instead of ``--nr-icon-accent``.
 -   ``Build/Scripts/verify-harness.sh`` is re-synced with
-  agent-harness-skill v1.11.2. Among other changes, the platform comes
-  from ``PLATFORM``, then from the CI variables (``GITHUB_ACTIONS``,
-  ``GITLAB_CI``), then from the origin remote's host, then from the CI
-  configuration in the repository, and is GitHub when none of these
-  names one.
+    agent-harness-skill v1.11.2. Among other changes, the platform
+    comes from ``PLATFORM``, then from the CI variables
+    (``GITHUB_ACTIONS``, ``GITLAB_CI``), then from the origin remote's
+    host, then from the CI configuration in the repository, and is
+    GitHub when none of these names one.
 
 Removed
 -------
