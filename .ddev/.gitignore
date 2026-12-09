@@ -18,3 +18,19 @@
 /import.yaml
 /traefik
 /sequelace.yaml
+
+# Files DDEV generates and rewrites on `ddev start` (they carry DDEV's
+# generated-file marker). Tracking them left the tree modified after every
+# DDEV upgrade.
+/**/*.example
+/**/README.*
+/commands/.gitattributes
+/nginx_full/nginx-site.conf
+/providers/acquia.yaml
+/providers/lagoon.yaml
+/providers/pantheon.yaml
+/providers/platform.yaml
+/providers/upsun.yaml
+/share-providers/cloudflared.sh
+/share-providers/ngrok.sh
+/xhprof/xhprof_prepend.php

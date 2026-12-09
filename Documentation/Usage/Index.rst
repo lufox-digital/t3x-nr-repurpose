@@ -43,12 +43,15 @@ page number beyond the last page shows the last page.
 
 .. figure:: /Images/Usage/JobList.png
    :alt: Repurpose job list with the New job and Social planning buttons, jobs
-       30 to 6 with source URL, status badge, artifact icons, a progress bar and
-       a Details button each, and the pagination below the table
+       30 to 6 with source, status badge, artifact icons, a progress bar or a
+       dash and a Details button each, a reason line under every Partially done
+       and Failed badge, and the pagination below the table
    :zoom: lightbox
    :class: with-border with-shadow
 
-   The first of two pages of the job list. A long source URL is cut with an
+   The first of two pages of the job list. A failed job shows a dash instead
+   of a progress bar. Job 30 reads a page of this installation and shows its
+   title and ID. A long source URL is cut with an
    ellipsis; the full URL is in the tooltip. The list, the result view and the
    social planning show the URL without user name, password, query and
    fragment; the job record in the List module keeps it as entered.
@@ -212,9 +215,10 @@ rule, without the passage. Both need the nr-llm version that brings the
 judge.
 
 .. figure:: /Images/Usage/JobResult.png
-   :alt: Result view of job 30 with source, status and creation parameters, the
-       podcast card with audio player, download buttons and the expanded
-       generation parameters, and the first Schaubild variant with its preview
+   :alt: Result view of job 30 with source page, status and creation parameters
+       (theme Lufox), the podcast card with audio player, download buttons and
+       the expanded generation parameters, and the first Schaubild variant in
+       the Lufox theme with its preview
    :zoom: lightbox
    :class: with-border with-shadow
 
@@ -222,12 +226,13 @@ judge.
    followed by the first Schaubild variant.
 
 .. figure:: /Images/Usage/JobResultStory.png
-   :alt: Story card with five 9:16 slides side by side, each with its slide
+   :alt: Story card with six 9:16 slides in the Lufox theme side by side, the
+       sixth cut at the right edge of the scrollable strip, each with its slide
        number, a Download PNG link and its review state
    :zoom: lightbox
    :class: with-border with-shadow
 
-   The story slides as a horizontal strip in slide order.
+   The story slides as a horizontal, scrollable strip in slide order.
 
 .. _usage-text-formats:
 
