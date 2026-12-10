@@ -8,6 +8,44 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-09
+
+### Upgrading from 0.17
+
+- The *Netresearch CI* theme is removed. Run the upgrade wizard `nrRepurpose_themeNrToLufox` (`vendor/bin/typo3 upgrade:run nrRepurpose_themeNrToLufox`) to move stored jobs from the theme `nr` to `lufox`. Until it runs, a job with `nr` renders with the Lufox theme.
+
+### Added
+
+- A *Lufox* theme for the generated diagram, story, slide deck and handout: the
+  Lufox Digital design (brand blue and ink, Manrope and IBM Plex Sans, the Lufox
+  logo files). It is the default theme for new jobs.
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The module icon and the artifact record icon use the Lufox blue `#2563EB` instead of the Netresearch teal `#2F99A4`, and the accent variable they read is `--lx-icon-accent` instead of `--nr-icon-accent`.
+- The author, author e-mail and company in `ext_emconf.php` and `composer.json` name Lufox Digital GmbH (`typo3@lufox.de`, https://www.lufox.de/) instead of Netresearch DTT GmbH, and the homepage and support links point to `lufox-digital`, so TER and Packagist show the new owner.
+- The extension icon is the Lufox head in white on the blue Lufox tile, and its title names the extension and Lufox Digital GmbH. It replaces the Netresearch logo.
+- The copyright lines in the file headers of test fixtures name Lufox Digital GmbH.
+- The OpenSSF Scorecard badge and viewer link point to `lufox-digital`, where the current Scorecard results are published.
+- The documentation vendor substitution reads Lufox.
+- `Build/Scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from `PLATFORM`, then from the CI variables (`GITHUB_ACTIONS`, `GITLAB_CI`), then from the origin remote's host, then from the CI configuration in the repository, and is GitHub when none of these names one, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
+
+### Removed
+
+- The *Netresearch CI* theme is removed, together with its templates and the
+  Raleway and Open Sans fonts only it used; *Lufox* replaces it as the default
+  theme. A job that still names the Netresearch theme renders in the Lufox theme.
+  The upgrade wizard "Repurpose: move jobs from the removed Netresearch theme to
+  the Lufox theme" (`nrRepurpose_themeNrToLufox`, run with
+  `vendor/bin/typo3 upgrade:run nrRepurpose_themeNrToLufox`) stores the Lufox
+  theme on those jobs.
+- The `CLAUDE.md` files (symlinks to `AGENTS.md`) are no longer in the repository or the release archive. `AGENTS.md` replaces them.
+
+### Fixed
+
+- `composer ci:test:php:cgl` runs the code-style check before the changelog fragment check. Outside CI and Docker (`CI` unset, no `/.dockerenv`), the code-style check runs through `Build/Scripts/runTests.sh`, which installs the dependencies first, so a fresh clone without `composer install` no longer exits with 127. With `CI` set or inside Docker, the command calls `php-cs-fixer` directly and still needs `composer install` first.
+
 ## [0.17.1] - 2026-12-01
 
 ### Changed
@@ -709,7 +747,8 @@ First tagged release.
   tag-triggered release pipeline with SBOMs, Cosign signatures and SLSA
   provenance.
 
-[Unreleased]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.17.1...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-nr-repurpose/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/lufox-digital/t3x-nr-repurpose/compare/v0.17.1...v0.18.0
 [0.17.1]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.16.2...v0.17.0
 [0.16.2]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.16.1...v0.16.2
