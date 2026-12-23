@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 
-# Code Owners for the nr_repurpose TYPO3 extension
-# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
-#
-# Review requests only: the t3x-pull-request ruleset has require_code_owner_review
-# disabled, so an owner's approval is not a merge condition.
-#
-# A team owner needs write access to this repository; @lufox-digital/typo3 has it.
-
-* @lufox-digital/typo3
+# No path has an owner here, so no person or team is requested automatically.
+# To ask for a review, name a person on the pull request.
