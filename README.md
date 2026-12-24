@@ -248,6 +248,8 @@ trust boundaries and the controls that implement them — is in
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).
 
+The Lufox icon at `Resources/Public/Icons/Extension.svg` is distributed under the license of the extension, GPL-2.0-or-later. Lufox and its logo are trademarks of Lufox Digital GmbH; the license grants no trademark rights.
+
 ## Credits
 
 Developed and maintained by [Lufox Digital GmbH](https://www.lufox.de/).
