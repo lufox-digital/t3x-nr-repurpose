@@ -147,16 +147,18 @@ This extension follows the organisation-wide Lufox policies:
 Checks that run on every pull request in this repository:
 
 - `.github/workflows/checks.yml`: Composer Audit (fails on any advisory for
-  an installed package) and Opengrep SAST, both through
-  `typo3-ci-workflows`' `security.yml` (which Opengrep findings block a
+  an installed package) through `php-checks.yml` and Opengrep SAST through
+  `security.yml`, both of `typo3-ci-workflows` (which Opengrep findings block a
   pull request is set by the organisation's
   [static analysis rule](https://github.com/lufox-digital/.github/blob/main/SECURITY.md#static-analysis-sast));
   Dependency Review (fails on newly added dependencies with a vulnerability
-  of severity high or higher); PHP License Audit (`license-check.yml`, fails
+  of severity high or higher); PHP licence check (`php-checks.yml`, fails
   when a licence string in `composer licenses` output matches its default
   forbidden-licence pattern, which refuses `SSPL`, `BSL` and `BUSL` and every
   `SSPL-` or `BUSL-` identifier of any version (`BSL-1.0` passes));
   CodeQL; Betterleaks secret scanning; zizmor for the workflow files.
+- `.github/workflows/pr-quality.yml`: pull request size check and
+  auto-approval.
 - `.github/workflows/ci.yml`: PHPStan (`Build/phpstan.neon`, which includes
   `phpstan.neon` and adds the phpat architecture rules), PHP lint, code style,
   Rector and Fractor checks, unit and functional tests, and Infection
