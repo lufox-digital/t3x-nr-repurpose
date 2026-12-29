@@ -68,6 +68,9 @@ final class JobControllerTest extends AbstractFunctionalTestCase
 
     private const string MODULE_SPECIFIER = '@netresearch/nr-repurpose/job-new.js';
 
+    /** How JavaScriptRenderer writes a module the page loads, see newActionLoadsTheSubmitFeedbackModule(). */
+    private const string SHOW_MODULE_TAG = '#<script type="module" async="async" src="[^"]*nr_repurpose/Resources/Public/JavaScript/job-show\.js(?:\?[^"]*)?"#';
+
     private const string RETRY_BUTTON = 'Start this job again';
 
     private const int ADMIN = 1;
@@ -751,18 +754,48 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     }
 
     #[Test]
-    public function showActionReloadsARunningJobWithANonceScript(): void
+    public function showActionKeepsTheStatusOfARunningJobCurrentWithoutAReload(): void
     {
-        $job = $this->insertJob(self::REPORT_URL, 'queued');
+        $job = $this->insertSourceJob(['source_type' => 'url', 'source_value' => self::REPORT_URL, 'status' => 'generating', 'current_step' => 'Podcast: script', 'progress' => 40, 'tstamp' => time()]);
 
-        // The inline reload needs the nonce, or the backend CSP blocks it. Whether the template asks
-        // for it with csp="true" rather than the deprecated useNonce is checked on the template
-        // source (BackendViewMarkupTest): Fluid compiles a template once per process, so a
-        // deprecation raised while parsing may never reach this test.
-        self::assertMatchesRegularExpression(
-            '#<script nonce="[^"]+">setTimeout\(\(\) => window\.location\.reload\(\), 5000\);</script>#',
-            $this->renderAction('show', ['job' => $job]),
-        );
+        $body = $this->renderAction('show', ['job' => $job]);
+
+        self::assertStringNotContainsString('location.reload', $body);
+        self::assertMatchesRegularExpression(self::SHOW_MODULE_TAG, $body);
+
+        $document = $this->parse($body);
+        // A live region is announced only when it is in the page before its text changes. The badge is
+        // one, the progress beside it is in none: a screen reader hears a new status, not every percent.
+        $status = $this->element($document, 'nrrepurpose-job-status');
+        self::assertSame('status', $status->getAttribute('role'));
+        self::assertSame('Generating artifacts', trim($status->textContent));
+        self::assertSame('(40%) — Podcast: script', trim($this->element($document, 'nrrepurpose-job-progress')->textContent));
+        self::assertSame([], $this->xpath($document, '//*[@id="nrrepurpose-job-progress"]/ancestor-or-self::*[@role="status" or @aria-live]'));
+
+        // What job-show.js writes when the job has ended, next to the button that shows the result.
+        $notice = $this->element($document, 'nrrepurpose-job-notice');
+        self::assertSame('status', $notice->getAttribute('role'));
+        self::assertSame('This job has ended. Reload the page to see the result.', $notice->getAttribute('data-ended-message'));
+        self::assertCount(1, $this->xpath($document, '//*[@id="nrrepurpose-job-notice"]/following-sibling::a[normalize-space(.)="Reload"]'));
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function endedStates(): array
+    {
+        return ['done' => ['done'], 'partially done' => ['partially_done'], 'failed' => ['failed']];
+    }
+
+    /** job-show.js reads a page with a status and without progress as the end of the job. */
+    #[Test]
+    #[DataProvider('endedStates')]
+    public function showActionOfAnEndedJobHasAStatusButNoProgressAndNoUpdates(string $state): void
+    {
+        $body     = $this->renderAction('show', ['job' => $this->insertJob(self::REPORT_URL, $state)]);
+        $document = $this->parse($body);
+
+        $this->element($document, 'nrrepurpose-job-status');
+        self::assertSame([], $this->xpath($document, '//*[@id="nrrepurpose-job-progress" or @id="nrrepurpose-job-notice"]'));
+        self::assertDoesNotMatchRegularExpression(self::SHOW_MODULE_TAG, $body);
     }
 
     /** @return array<string, array{0: string}> */

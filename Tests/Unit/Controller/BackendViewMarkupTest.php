@@ -285,16 +285,34 @@ final class BackendViewMarkupTest extends TestCase
         $code = $this->fluidCode($template);
         self::assertStringNotContainsString('useNonce', $code, $template);
 
-        preg_match_all('/<f:asset\.script\b[^>]*>/', $code, $tags);
-        foreach ($tags[0] as $tag) {
+        foreach ($this->inlineScriptTags($code) as $tag) {
             self::assertMatchesRegularExpression('/\bcsp="true"/', $tag, $template);
         }
     }
 
-    public function testTheJobDetailReloadScriptIsChecked(): void
+    public function testTheInlineScriptReading(): void
     {
-        // The job detail view's reload script; if this pattern matched nothing, the per-tag check would check nothing.
-        self::assertSame(1, preg_match_all('/<f:asset\.script\b[^>]*\bcsp="true"/', (string) file_get_contents(self::RESOURCES . 'Private/Templates/Job/Show.html')));
+        // No backend template has an inline script, so the check over the templates cannot show that it finds one.
+        self::assertSame(
+            ['<f:asset.script identifier="a" csp="true">', '<f:asset.script identifier="b">'],
+            $this->inlineScriptTags('<f:asset.script identifier="a" csp="true">1;</f:asset.script><p></p><f:asset.script identifier="b">2;</f:asset.script>'),
+        );
+    }
+
+    /**
+     * job-show.js updates the open page and never reloads it: a reload takes the focus, closes opened
+     * blocks and makes a screen reader start again. The ids it looks up are the ones of the template.
+     */
+    public function testTheJobDetailScriptFindsItsElementsAndNeverReloads(): void
+    {
+        $script = (string) file_get_contents(self::RESOURCES . 'Public/JavaScript/job-show.js');
+        self::assertStringNotContainsString('.reload(', $script);
+
+        preg_match_all("/'(nrrepurpose-[a-z-]+)'/", $script, $ids);
+        self::assertSame(['nrrepurpose-job-status', 'nrrepurpose-job-progress', 'nrrepurpose-job-notice'], $ids[1]);
+        foreach ($ids[1] as $id) {
+            self::assertSame(1, substr_count($this->fluidCode('Private/Templates/Job/Show.html'), 'id="' . $id . '"'), $id);
+        }
     }
 
     public function testEveryModuleClassIsDefinedInTheModuleStylesheet(): void
@@ -653,6 +671,14 @@ final class BackendViewMarkupTest extends TestCase
         self::assertNotSame([], $units, $file);
 
         return array_values($units);
+    }
+
+    /** @return list<string> the opening tags of the inline scripts */
+    private function inlineScriptTags(string $code): array
+    {
+        preg_match_all('/<f:asset\.script\b[^>]*>/', $code, $tags);
+
+        return $tags[0];
     }
 
     /** The template source as Fluid parses it: comments removed by Fluid's own processor. */

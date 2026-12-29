@@ -191,8 +191,10 @@ Result view
 -----------
 
 While a job is still running, the view shows fine-grained per-step progress
-(which generator is working and what it is doing) and refreshes itself
-automatically.
+(which generator is working and what it is doing). The status and the progress
+update every five seconds; the rest of the page stays as it is, so you can read
+or work in it meanwhile. When the job has ended, a notice says so, and
+:guilabel:`Reload` shows the result.
 
 The result view (``show``) renders the finished job: it plays the podcast MP3
 with its WebVTT subtitles and shows the speaker-tagged transcript, and it
