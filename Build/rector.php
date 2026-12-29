@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\Config\RectorConfig;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
@@ -33,6 +34,13 @@ return static function (RectorConfig $rectorConfig) use ($configure): void {
         // their `protected` properties even once the classes become final.
         PrivatizeFinalClassPropertyRector::class => [
             __DIR__ . '/../Classes/Domain/Model',
+        ],
+        // The exception of the request factory can repeat the whole URL, with user
+        // name, password and query (guzzlehttp/psr7 2). RemoteSourceGuard drops it on
+        // purpose: as the previous exception it would reach every log that writes
+        // the chain. SourceUrlInMessagesTest checks this.
+        ThrowWithPreviousExceptionRector::class => [
+            __DIR__ . '/../Classes/Ingestion/RemoteSourceGuard.php',
         ],
         // nr-llm's GuardrailHintCollector exists from 0.44 on, and this extension
         // still accepts 0.43. The collector is named as a string so a 0.43 install

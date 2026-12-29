@@ -22,6 +22,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Utils;
 use GuzzleHttp\RequestOptions;
+use InvalidArgumentException;
 use Netresearch\NrRepurpose\Ingestion\BoundedResponseReader;
 use Netresearch\NrRepurpose\Ingestion\IngestionException;
 use Netresearch\NrRepurpose\Ingestion\PdfFileResolver;
@@ -31,7 +32,10 @@ use Netresearch\NrRepurpose\Tests\Unit\Fixture\QueuedHttpClient;
 use Netresearch\NrRepurpose\Tests\Unit\Fixture\StaticHostResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\RequestInterface;
 use RuntimeException;
+use Throwable;
 use TYPO3\CMS\Core\Http\Uri;
 use TYPO3\CMS\Core\Resource\FileRepository;
 
@@ -69,6 +73,17 @@ final class SourceUrlInMessagesTest extends TestCase
         return new Client(['handler' => HandlerStack::create(static fn (): PromiseInterface => Create::rejectionFor($refused))]);
     }
 
+    /** Fails like the factory of guzzlehttp/psr7 2, whose message repeats the whole URL; version 3 shortens it. */
+    private static function rejectingFactory(): RequestFactoryInterface
+    {
+        return new class implements RequestFactoryInterface {
+            public function createRequest(string $method, $uri): RequestInterface
+            {
+                throw new InvalidArgumentException('Unable to parse URI: ' . $uri);
+            }
+        };
+    }
+
     /** @return array<string, array{Closure(self): mixed, string}> the failing call, its message */
     public static function failures(): array
     {
@@ -92,8 +107,10 @@ final class SourceUrlInMessagesTest extends TestCase
             'timed out'      => [static fn (): mixed => BoundedResponseReader::requestOptions(100, 0.0, self::URL)[RequestOptions::PROGRESS](0, 0), 'Source did not arrive within 0 seconds: ' . self::SHOWN],
             'scheme refused' => [static fn (): mixed => StaticHostResolver::publicGuard()->createRequest(new HttpFactory(), 'GET', 'ftp://user:secret@example.com/doc.pdf?token=abc'), 'Source URL scheme "ftp" is not allowed, only http and https: ftp://example.com/doc.pdf'],
             // Guzzle's Uri fills in "localhost" for an http(s) URI without a host; TYPO3's does not.
-            'no host'          => [static fn (): mixed => StaticHostResolver::publicGuard()->assertAllowed((new Uri())->withScheme('https')->withPath('/doc.pdf')->withQuery('token=abc')), 'Source URL has no host: (URL not shown)'],
-            'cannot be parsed' => [static fn (): mixed => StaticHostResolver::publicGuard()->createRequest(new HttpFactory(), 'GET', 'https://user:secret@:80/?token=abc'), 'Source URL cannot be parsed: (URL not shown)'],
+            'no host'                     => [static fn (): mixed => StaticHostResolver::publicGuard()->assertAllowed((new Uri())->withScheme('https')->withPath('/doc.pdf')->withQuery('token=abc')), 'Source URL has no host: (URL not shown)'],
+            'cannot be parsed'            => [static fn (): mixed => StaticHostResolver::publicGuard()->createRequest(new HttpFactory(), 'GET', 'https://user:secret@:80/?token=abc'), 'Source URL cannot be parsed: (URL not shown)'],
+            'factory rejects the URL'     => [static fn (): mixed => StaticHostResolver::publicGuard()->createRequest(self::rejectingFactory(), 'GET', self::URL), 'Source URL cannot be parsed: ' . self::SHOWN],
+            'factory rejects an own page' => [static fn (): mixed => StaticHostResolver::publicGuard()->createOwnSiteRequest(self::rejectingFactory(), 'GET', self::URL), 'Source URL cannot be parsed: ' . self::SHOWN],
         ];
     }
 
@@ -106,6 +123,27 @@ final class SourceUrlInMessagesTest extends TestCase
             self::fail('The call must fail');
         } catch (IngestionException $e) {
             self::assertSame($expected, $e->getMessage());
+        }
+    }
+
+    /**
+     * A log writes the previous exceptions too, and the one of the request factory can
+     * repeat the whole URL.
+     *
+     * @param Closure(self): mixed $fail
+     */
+    #[DataProvider('failures')]
+    public function testNoExceptionOfTheChainHoldsCredentialsOrTheQuery(Closure $fail): void
+    {
+        try {
+            $fail($this);
+            self::fail('The call must fail');
+        } catch (IngestionException $e) {
+            for ($exception = $e; $exception instanceof Throwable; $exception = $exception->getPrevious()) {
+                foreach (['user', 'secret', 'token=abc'] as $hidden) {
+                    self::assertStringNotContainsString($hidden, $exception->getMessage(), $exception::class);
+                }
+            }
         }
     }
 }
