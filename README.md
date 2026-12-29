@@ -78,7 +78,7 @@ via Symfony Messenger (doctrine transport).
   Starter** pack to fill the five selectors — from nr-llm's Use Case Packs
   module, or `vendor/bin/typo3 nrllm:usecasepack:install content-repurpose-starter`.
 - **Live progress** — while a job runs, the detail view shows fine-grained per-step
-  progress and refreshes itself.
+  progress and keeps it current without reloading the page.
 - **Prompt transparency** — every generated artifact records its complete creation
   parameters: the exact system, user and image prompts, the models, image sizes and
   voices used. They are shown in the job detail view.

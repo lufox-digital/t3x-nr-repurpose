@@ -262,6 +262,10 @@ class JobController extends ActionController
             'snippetSelections' => $this->resolveSnippetSelections($job->getPromptSnippetSelection()),
             'canReview'         => $this->reviewPermission->allows($this->backendUser()),
         ]);
+        if (!$job->getStatusEnum()->isTerminal()) {
+            // Keeps the status line of the open page current while the job runs.
+            $this->pageRenderer->loadJavaScriptModule('@netresearch/nr-repurpose/job-show.js');
+        }
 
         return $this->moduleTemplate->renderResponse('Job/Show');
     }
