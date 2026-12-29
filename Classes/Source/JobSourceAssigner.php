@@ -97,8 +97,8 @@ final readonly class JobSourceAssigner
         // a visitor could open.
         try {
             $url = $this->urls->resolve($selection->pages[0], $origin);
-        } catch (IngestionException) {
-            throw new SourceRefusedException(self::REFUSED_PAGE_URL, 1790600009);
+        } catch (IngestionException $e) {
+            throw new SourceRefusedException(self::REFUSED_PAGE_URL, 1790600009, $e);
         }
 
         $title = $page['title'] ?? '';
@@ -120,9 +120,9 @@ final readonly class JobSourceAssigner
 
         try {
             $file = $this->resourceFactory->getFileObject($fileUid);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
             // Same answer as for a file the user may not read: the uid tells nothing about others' files.
-            throw new SourceRefusedException(self::REFUSED_FILE_ACCESS, 1790600006);
+            throw new SourceRefusedException(self::REFUSED_FILE_ACCESS, 1790600006, $e);
         }
 
         // checkActionPermission() answers for the requesting user: StoragePermissionsAspect set the
