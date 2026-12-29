@@ -309,7 +309,7 @@ final class BackendViewMarkupTest extends TestCase
         self::assertStringNotContainsString('.reload(', $script);
 
         preg_match_all("/'(nrrepurpose-[a-z-]+)'/", $script, $ids);
-        self::assertSame(['nrrepurpose-job-status', 'nrrepurpose-job-progress', 'nrrepurpose-job-notice'], $ids[1]);
+        self::assertSame(['nrrepurpose-job-status', 'nrrepurpose-job-progress', 'nrrepurpose-job-notice', 'nrrepurpose-job-reload'], $ids[1]);
         foreach ($ids[1] as $id) {
             self::assertSame(1, substr_count($this->fluidCode('Private/Templates/Job/Show.html'), 'id="' . $id . '"'), $id);
         }

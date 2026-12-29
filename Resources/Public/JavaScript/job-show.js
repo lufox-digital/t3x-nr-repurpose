@@ -21,6 +21,7 @@ const INTERVAL = 5000;
 const STATUS_ID = 'nrrepurpose-job-status';
 const PROGRESS_ID = 'nrrepurpose-job-progress';
 const NOTICE_ID = 'nrrepurpose-job-notice';
+const RELOAD_ID = 'nrrepurpose-job-reload';
 
 /** Resolves after the interval; in a hidden page not before the page is shown again. */
 async function nextRound() {
@@ -34,8 +35,8 @@ async function nextRound() {
     }
 }
 
-async function fetchPage() {
-    const response = await fetch(window.location.href);
+async function fetchPage(address) {
+    const response = await fetch(address);
     return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
 
@@ -58,23 +59,32 @@ function update(page, status, progress) {
     return newProgress !== null;
 }
 
-async function init() {
-    const status = document.getElementById(STATUS_ID);
-    const progress = document.getElementById(PROGRESS_ID);
-    const notice = document.getElementById(NOTICE_ID);
-    if (!status || !progress || !notice) {
-        return;
-    }
+/** Keeps the status current until the job has ended. */
+async function follow(address, status, progress, notice) {
     let running = true;
     while (running) {
         await nextRound();
         try {
-            running = update(await fetchPage(), status, progress);
+            running = update(await fetchPage(address), status, progress);
         } catch {
             // The request failed: the page stays as it is, the next round asks again.
         }
     }
     notice.textContent = notice.dataset.endedMessage;
+}
+
+function init() {
+    const status = document.getElementById(STATUS_ID);
+    const progress = document.getElementById(PROGRESS_ID);
+    const notice = document.getElementById(NOTICE_ID);
+    // The button that reloads this page: its address is the one to fetch.
+    const reload = document.getElementById(RELOAD_ID);
+    if (!status || !progress || !notice || !reload) {
+        return;
+    }
+    follow(reload.href, status, progress, notice).catch((error) => {
+        console.error('The status of the job is no longer updated.', error);
+    });
 }
 
 // The module may be evaluated before the page is parsed.

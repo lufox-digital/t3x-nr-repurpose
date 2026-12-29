@@ -776,7 +776,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
         $notice = $this->element($document, 'nrrepurpose-job-notice');
         self::assertSame('status', $notice->getAttribute('role'));
         self::assertSame('This job has ended. Reload the page to see the result.', $notice->getAttribute('data-ended-message'));
-        self::assertCount(1, $this->xpath($document, '//*[@id="nrrepurpose-job-notice"]/following-sibling::a[normalize-space(.)="Reload"]'));
+        self::assertCount(1, $this->xpath($document, '//*[@id="nrrepurpose-job-notice"]/following-sibling::a[@id="nrrepurpose-job-reload" and @href!="" and normalize-space(.)="Reload"]'));
     }
 
     /** @return array<string, array{0: string}> */
