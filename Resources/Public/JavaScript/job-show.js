@@ -64,11 +64,14 @@ async function follow(address, status, progress, notice) {
     let running = true;
     while (running) {
         await nextRound();
+        let page;
         try {
-            running = update(await fetchPage(address), status, progress);
+            page = await fetchPage(address);
         } catch {
             // The request failed: the page stays as it is, the next round asks again.
+            continue;
         }
+        running = update(page, status, progress);
     }
     notice.textContent = notice.dataset.endedMessage;
 }
