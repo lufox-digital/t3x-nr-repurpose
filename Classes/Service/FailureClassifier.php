@@ -15,6 +15,7 @@ use Netresearch\NrLlm\Exception\ConfigurationInactiveException;
 use Netresearch\NrLlm\Exception\ConfigurationNotFoundException;
 use Netresearch\NrLlm\Exception\GuardrailPolicyException;
 use Netresearch\NrLlm\Exception\InvalidArgumentException;
+use Netresearch\NrLlm\Provider\Exception\FallbackChainExhaustedException;
 use Netresearch\NrLlm\Provider\Exception\ProviderAuthenticationException;
 use Netresearch\NrLlm\Provider\Exception\ProviderConfigurationException;
 use Netresearch\NrLlm\Provider\Exception\ProviderConnectionException;
@@ -61,8 +62,18 @@ final class FailureClassifier
     /** nr-llm: no text at the output limit (OutputBudgetExhaustedException since nr-llm 0.43.2), checked by code. */
     private const int OUTPUT_BUDGET_EXHAUSTED = 2041730951;
 
+    /**
+     * nr-llm's reason for used-up credit or a reached spending limit (nr-llm ADR-339). Read by its
+     * shape: older releases have neither the exception class nor a reason on the others.
+     */
+    private const string CREDIT_EXHAUSTED = 'insufficient_quota';
+
     public static function reasonFor(Throwable $failure): FailureReason
     {
+        if (self::isUsedUpCredit($failure)) {
+            return FailureReason::CreditExhausted;
+        }
+
         $found = null;
         for ($e = $failure; $e instanceof Throwable; $e = $e->getPrevious()) {
             $reason = self::reasonOf($e);
@@ -74,6 +85,29 @@ final class FailureClassifier
         }
 
         return $found ?? FailureReason::Internal;
+    }
+
+    /** Also when the refusal is wrapped or one of several of nr-llm's fallback chain. */
+    private static function isUsedUpCredit(Throwable $failure): bool
+    {
+        for ($e = $failure; $e instanceof Throwable; $e = $e->getPrevious()) {
+            $reason = match (true) {
+                $e instanceof SpecializedServiceException                      => $e->context['reason'] ?? null,
+                $e instanceof ProviderException && method_exists($e, 'reason') => $e->reason(),
+                default                                                        => null,
+            };
+            if ($reason === self::CREDIT_EXHAUSTED) {
+                return true;
+            }
+
+            foreach ($e instanceof FallbackChainExhaustedException ? $e->getAttemptErrors() : [] as $attempt) {
+                if (self::isUsedUpCredit($attempt['error'])) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static function reasonOf(Throwable $e): ?FailureReason

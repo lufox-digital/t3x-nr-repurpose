@@ -55,6 +55,12 @@ it says more. A guardrail below the wrapper keeps its own message, and a podcast
 whose turns all failed is classified by the last failure. A format card uses its own result and action texts, unless the
 reason only ever concerns one format; the others speak of a whole job.
 
+**Used-up credit has a reason of its own.** ``credit_exhausted`` stands for used-up
+credit or a reached spending limit of the provider account. It comes before every
+other reason, wherever it is in the wrappers or in nr-llm's fallback chain, because
+waiting does not help and only an administrator can act. nr-llm names it from its
+ADR-339 on; with an older release such a failure has the reason of its class.
+
 **The line to pass on names job, time and reason.** The full exception stays in
 the TYPO3 log; the job number and the time find it there.
 

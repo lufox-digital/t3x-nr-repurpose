@@ -26,6 +26,7 @@ enum FailureReason: string
     case ProviderRateLimited = 'provider_rate_limited';
     case ProviderUnavailable = 'provider_unavailable';
     case ProviderSetup       = 'provider_setup';
+    case CreditExhausted     = 'credit_exhausted';
     case BudgetExhausted     = 'budget_exhausted';
     case BudgetOrService     = 'budget_or_service';
     case Guardrail           = 'guardrail';
