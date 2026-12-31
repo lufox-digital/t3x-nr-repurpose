@@ -15,6 +15,7 @@ use Netresearch\NrLlm\Exception\GuardrailApprovalRequiredException;
 use Netresearch\NrLlm\Exception\GuardrailViolationException;
 use Netresearch\NrLlm\Exception\InvalidArgumentException;
 use Netresearch\NrLlm\Provider\Exception\CircuitOpenException;
+use Netresearch\NrLlm\Provider\Exception\FallbackChainExhaustedException;
 use Netresearch\NrLlm\Provider\Exception\ProviderAuthenticationException;
 use Netresearch\NrLlm\Provider\Exception\ProviderConfigurationException;
 use Netresearch\NrLlm\Provider\Exception\ProviderConnectionException;
@@ -31,6 +32,7 @@ use Netresearch\NrRepurpose\Ingestion\IngestionException;
 use Netresearch\NrRepurpose\Rendering\RenderingException;
 use Netresearch\NrRepurpose\Service\FailureClassifier;
 use Netresearch\NrRepurpose\Service\UnusableAnswerException;
+use Netresearch\NrRepurpose\Tests\Unit\Service\Fixtures\UsedUpCreditFailure;
 use Netresearch\NrRepurpose\Understanding\AnalysisException;
 use Netresearch\NrVault\Exception\AccessDeniedException as VaultAccessDeniedException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -79,6 +81,14 @@ final class FailureClassifierTest extends TestCase
             'a feature the model lacks'             => [new UnsupportedFeatureException('x'), FailureReason::ProviderSetup],
             'a missing configuration'               => [new ConfigurationNotFoundException('x'), FailureReason::ProviderSetup],
             'a secret the worker may not read'      => [self::without(VaultAccessDeniedException::class), FailureReason::ProviderSetup],
+            'used-up credit'                        => [new UsedUpCreditFailure(), FailureReason::CreditExhausted],
+            'used-up credit in a wrapper'           => [new RuntimeException('wrapper', 0, new UsedUpCreditFailure()), FailureReason::CreditExhausted],
+            'used-up credit first in a chain'       => [self::chain(new UsedUpCreditFailure(), new ProviderConnectionException('x')), FailureReason::CreditExhausted],
+            'used-up credit in a wrapped chain'     => [new RuntimeException('wrapper', 0, self::chain(new UsedUpCreditFailure(), new ProviderConnectionException('x'))), FailureReason::CreditExhausted],
+            'used-up credit of the image service'   => [new RenderingException('x', 1749411001, new ServiceQuotaExceededException('x', 'image', ['reason' => 'insufficient_quota'])), FailureReason::CreditExhausted],
+            'used-up credit of the speech service'  => [new RenderingException('x', 1749411001, new ServiceUnavailableException('x', 'speech', ['reason' => 'insufficient_quota'])), FailureReason::CreditExhausted],
+            'too many requests, named by reason'    => [new RenderingException('x', 1749411001, new ServiceQuotaExceededException('x', 'image', ['reason' => 'rate_limit_exceeded'])), FailureReason::ProviderRateLimited],
+            'another reason of a provider'          => [new UsedUpCreditFailure('other'), FailureReason::ProviderUnavailable],
             'an open circuit breaker'               => [self::without(CircuitOpenException::class), FailureReason::ProviderUnavailable],
             'any other provider error'              => [new ProviderException('x'), FailureReason::ProviderUnavailable],
             'an exhausted budget'                   => [self::without(BudgetExceededException::class), FailureReason::BudgetExhausted],
@@ -88,10 +98,31 @@ final class FailureClassifierTest extends TestCase
         ];
     }
 
+    private static function chain(Throwable ...$errors): FallbackChainExhaustedException
+    {
+        return FallbackChainExhaustedException::fromAttempts(
+            array_map(static fn (Throwable $error): array => ['configuration' => 'nr_repurpose_text', 'error' => $error], array_values($errors)),
+        );
+    }
+
     #[DataProvider('failures')]
     public function testAFailureGivesItsReason(Throwable $failure, FailureReason $expected): void
     {
         self::assertSame($expected, FailureClassifier::reasonFor($failure));
+    }
+
+    /** nr-llm's own exception, where the installed release has it. */
+    public function testNrLlmsUsedUpCreditHasItsReason(): void
+    {
+        $class = 'Netresearch\\NrLlm\\Provider\\Exception\\ProviderCreditExhaustedException';
+        if (!class_exists($class)) {
+            self::markTestSkipped('The installed nr-llm has no exception for used-up credit (nr-llm ADR-339).');
+        }
+
+        $failure = new $class(402);
+        self::assertInstanceOf(Throwable::class, $failure);
+
+        self::assertSame(FailureReason::CreditExhausted, FailureClassifier::reasonFor($failure));
     }
 
     public function testAWrapperIsClassifiedByWhatItWraps(): void

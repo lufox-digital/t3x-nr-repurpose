@@ -217,6 +217,20 @@ no embedded text at all fails the whole job with this error:
 
 ``The PDF has no embedded text, and reading it with Vision OCR is not permitted: the job owner's backend groups do not grant "Generate AI imagery" (nrrepurpose:generate_vision)``
 
+.. _troubleshooting-credit:
+
+A job fails with "The credit for the AI service is used up"
+===========================================================
+
+The reason is ``credit_exhausted``. The AI provider refuses the requests of its
+account because the credit is used up or a spending limit is reached. That does not
+end by itself: add credit or raise the limit in the account at the provider, then
+start the job again. When nr-llm has a fallback configuration that only had too many
+requests, a new start can work before that. This is not the nr-llm budget of the job creator, which has the
+reason ``budget_exhausted``. An nr-llm release that does not report used-up credit
+gives ``provider_rate_limited``, ``provider_setup`` or ``provider_unavailable``
+instead.
+
 .. _troubleshooting-budget:
 
 An artifact fails with "AI budget used up, or the service is not available"
