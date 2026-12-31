@@ -227,7 +227,7 @@ account because the credit is used up or a spending limit is reached. That does 
 end by itself: add credit or raise the limit in the account at the provider, then
 start the job again. When nr-llm has a fallback configuration that only had too many
 requests, a new start can work before that. This is not the nr-llm budget of the job creator, which has the
-reason ``budget_exhausted``. An nr-llm release that does not report used-up credit
+reason ``budget_exhausted``. An nr-llm version before 0.56
 gives ``provider_rate_limited``, ``provider_setup`` or ``provider_unavailable``
 instead.
 

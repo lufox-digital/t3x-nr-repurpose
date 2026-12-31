@@ -8,6 +8,18 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-31
+
+### Changed
+
+- nr-llm 0.56 is accepted, so the extension installs together with nr-llm 0.56.0.
+
+### Fixed
+
+- **The result view of a running job no longer reloads every five seconds.** The reload took the keyboard focus, closed opened blocks and made a screen reader start again. Now only the status and the progress text change, a screen reader is told a new status but not every percent, and a hidden page sends no requests. When the job has ended, the notice says so and **Reload** shows the result.
+
+- **A job says when the credit for the AI service is used up.** The new reason `credit_exhausted` says that the credit is used up or a spending limit is reached and that an administrator has to act, for the text model as well as for images and speech. Such a job was shown as "too many requests", with the advice to wait, as "not set up correctly" or as "not available". This needs nr-llm 0.56; with an older version the reasons stay as they are.
+
 ## [0.18.0] - 2026-12-09
 
 ### Upgrading from 0.17
@@ -747,7 +759,8 @@ First tagged release.
   tag-triggered release pipeline with SBOMs, Cosign signatures and SLSA
   provenance.
 
-[Unreleased]: https://github.com/lufox-digital/t3x-nr-repurpose/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-nr-repurpose/compare/v0.18.1...HEAD
+[0.18.1]: https://github.com/lufox-digital/t3x-nr-repurpose/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/lufox-digital/t3x-nr-repurpose/compare/v0.17.1...v0.18.0
 [0.17.1]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.16.2...v0.17.0
