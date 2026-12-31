@@ -19,6 +19,7 @@ use Netresearch\NrLlm\Provider\Exception\FallbackChainExhaustedException;
 use Netresearch\NrLlm\Provider\Exception\ProviderAuthenticationException;
 use Netresearch\NrLlm\Provider\Exception\ProviderConfigurationException;
 use Netresearch\NrLlm\Provider\Exception\ProviderConnectionException;
+use Netresearch\NrLlm\Provider\Exception\ProviderCreditExhaustedException;
 use Netresearch\NrLlm\Provider\Exception\ProviderException;
 use Netresearch\NrLlm\Provider\Exception\ProviderRateLimitException;
 use Netresearch\NrLlm\Provider\Exception\UnsupportedFeatureException;
@@ -114,7 +115,7 @@ final class FailureClassifierTest extends TestCase
     /** nr-llm's own exception, where the installed release has it. */
     public function testNrLlmsUsedUpCreditHasItsReason(): void
     {
-        $class = 'Netresearch\\NrLlm\\Provider\\Exception\\ProviderCreditExhaustedException';
+        $class = ProviderCreditExhaustedException::class;
         if (!class_exists($class)) {
             self::markTestSkipped('The installed nr-llm has no exception for used-up credit (nr-llm ADR-339).');
         }

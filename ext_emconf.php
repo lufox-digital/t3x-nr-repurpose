@@ -13,13 +13,13 @@ $EM_CONF[$_EXTKEY] = [
     'author_email' => 'typo3@lufox.de',
     'author_company' => 'Lufox Digital GmbH',
     'state' => 'alpha',
-    'version' => '0.18.0',
+    'version' => '0.18.1',
     'constraints' => [
         'depends' => [
             'php' => '8.3.0-8.99.99',
             'typo3' => '14.3.0-14.99.99',
             'filelist' => '14.3.0-14.99.99',
-            'nr_llm' => '0.43.4-0.55.99',
+            'nr_llm' => '0.43.4-0.56.99',
             'nr_vault' => '1.1.0-1.99.99',
         ],
         'conflicts' => [],

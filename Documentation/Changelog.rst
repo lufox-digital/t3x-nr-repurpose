@@ -17,6 +17,27 @@ lists the main points of each release; the full entries, with the reasoning
 behind each change, are in the repository's
 `CHANGELOG.md <https://github.com/netresearch/t3x-nr-repurpose/blob/main/CHANGELOG.md>`__.
 
+.. _version-0-18-1:
+
+Version 0.18.1 (2026-12-31)
+===========================
+
+Changed
+-------
+
+-   nr-llm 0.56 is accepted, so the extension installs together with
+    nr-llm 0.56.0.
+
+Fixed
+-----
+
+-   The result view of a running job updates the status without reloading
+    the page. When the job has ended, the notice says so and
+    :guilabel:`Reload` shows the result.
+-   A job says when the credit for the AI service is used up or a spending
+    limit is reached, and that an administrator has to act. This needs
+    nr-llm 0.56.
+
 .. _version-0-18-0:
 
 Version 0.18.0 (2026-12-09)
