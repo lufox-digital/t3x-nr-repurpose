@@ -58,7 +58,7 @@ reason only ever concerns one format; the others speak of a whole job.
 **Used-up credit has a reason of its own.** ``credit_exhausted`` stands for used-up
 credit or a reached spending limit of the provider account. It comes before every
 other reason, wherever it is in the wrappers or in nr-llm's fallback chain, because
-waiting does not help and only an administrator can act. nr-llm names it from its
+the account stays refused until an administrator acts. nr-llm names it from its
 ADR-339 on; with an older release such a failure has the reason of its class.
 
 **The line to pass on names job, time and reason.** The full exception stays in
