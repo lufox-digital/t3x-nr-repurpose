@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-defined('TYPO3') || exit;
+defined('TYPO3') || exit();
 
 // Backend capability permission options for nr_repurpose runs. nr-llm has no dedicated
 // IMAGE/SPEECH capability, so audio generation gates on AUDIO and image/vision on VISION;
