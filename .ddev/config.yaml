@@ -11,7 +11,7 @@ xdebug_enabled: false
 # Unset, DDEV takes the host's timezone, so the publish times of the social
 # planning would mean something different on every machine.
 timezone: Europe/Berlin
-# Resources/Private/NodeRenderer (Playwright) declares node >=22.18.0 <25.0.0;
+# Resources/Private/NodeRenderer (Playwright) declares a node range in package.json;
 # pinned so a change of DDEV's default cannot move it out of that range.
 nodejs_version: "24"
 database:
