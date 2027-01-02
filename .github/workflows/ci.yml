@@ -143,6 +143,53 @@ jobs:
       - name: PHPStan
         run: composer ci:test:php:phpstan -- --error-format=github --no-progress
 
+  # The functional tests above run the image renderer on the Node version of the
+  # runner image. This leg runs the same renderer tests on the newest Node
+  # version that Resources/Private/NodeRenderer/package.json is meant to allow.
+  renderer-node:
+    name: Image renderer (Node 26)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: intl, mbstring, xml, gd, pdo_sqlite
+          tools: composer:v2
+          ini-values: zend.assertions=1
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Install the dependencies
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci --prefix Resources/Private/NodeRenderer --ignore-scripts --no-audit --no-fund
+          sudo ln -sf "$(readlink -f "$(command -v google-chrome)")" /usr/bin/chromium
+          /usr/bin/chromium --version
+
+      - name: Renderer tests
+        env:
+          typo3DatabaseDriver: pdo_sqlite
+        run: |
+          node --version
+          composer ci:test:php:functional -- --fail-on-skipped Tests/Functional/Rendering/PlaywrightHtmlToImageRendererTest.php
+
   # Mutation testing (Infection, infection.json.dist) through the shared fuzz
   # workflow, as in nr-llm. The fuzz job of that workflow skips itself: this
   # extension has no fuzz testsuite. Runs on pull requests and on the weekly
